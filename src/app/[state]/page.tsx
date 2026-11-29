@@ -8,13 +8,14 @@ import data from '@/generated/data.json'
 import { IconArrowLeft } from '@tabler/icons-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 
 type Props = {
-  params: { state: string }
+  params: Promise<{ state: string }>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
   return {
     openGraph: {
       images: `https://v1.screenshot.11ty.dev/${encodeURIComponent(
@@ -24,11 +25,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
+export const dynamicParams = false
 export const generateStaticParams = async () => {
-  return states.map(({ slug: state }) => ({ state }))
+  return [...states, ...categories].map(({ slug: state }) => ({ state }))
 }
 
-export default function StatePage({ params }: Props) {
+export default async function StatePage(props: Props) {
+  const params = await props.params
   const category = categories.find(({ slug }) => slug === params.state)
 
   if (category) {
@@ -40,7 +43,7 @@ export default function StatePage({ params }: Props) {
           <Container className="relative grid gap-8 md:grid-cols-2">
             <div>
               <Link
-                href="/"
+                href="/#categories"
                 className="mb-4 inline-flex items-center space-x-2 font-medium text-rose-900 hover:text-rose-700"
               >
                 <IconArrowLeft className="h-5 w-5" strokeWidth={1.5} />
@@ -73,7 +76,7 @@ export default function StatePage({ params }: Props) {
   const stateName = getStateName(params.state)
   const state = states.find(({ slug }) => slug === params.state)
   const items = data.filter(({ state }) => slugify(state) === params.state)
-  if (!state) return redirect('/')
+  if (!state) notFound()
 
   return (
     <Layout>

@@ -29,7 +29,7 @@
       "maxLength": 50
     },
     "url": {
-      "description": "Landing page URL",
+      "description": "Business website, as a full HTTP(S) URL or domain name",
       "type": "string"
     },
 
@@ -115,6 +115,10 @@
     },
     "instagram": {
       "description": "Instagram username",
+      "type": "string"
+    },
+    "linkedin": {
+      "description": "Legacy LinkedIn company name or URL",
       "type": "string"
     },
     "linkedin_profile": {

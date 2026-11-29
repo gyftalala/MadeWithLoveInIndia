@@ -1,3 +1,4 @@
+import { cityRoutes } from '@/listings'
 import { categories, slugify, states } from '@/data'
 import data from '@/generated/data.json'
 import { MetadataRoute } from 'next'
@@ -12,15 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `https://madewithloveinindia.org/${state.slug}`,
       lastModified: new Date(),
     })),
-    ...data
-      .map(({ city, state }) => ({
-        params: { state, city: slugify(city) },
-      }))
-      .filter(
-        (value, index, self) =>
-          self.findIndex((v) => v.params.city === value.params.city) === index,
-      )
-      .map(({ params: { state, city } }) => ({
+    ...cityRoutes.map(({ state, city }) => ({
         url: `https://madewithloveinindia.org/${state}/${city}`,
         lastModified: new Date(),
       })),

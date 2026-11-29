@@ -1,3 +1,4 @@
+import { cityRoutes } from '@/listings'
 import { BackgroundImage } from '@/components/BackgroundImage'
 import { Container } from '@/components/Container'
 import { Layout } from '@/components/Layout'
@@ -8,13 +9,14 @@ import data from '@/generated/data.json'
 import { IconArrowLeft } from '@tabler/icons-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 
 type Props = {
-  params: { state: string; city: string }
+  params: Promise<{ state: string; city: string }>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
   return {
     openGraph: {
       images: `https://v1.screenshot.11ty.dev/${encodeURIComponent(
@@ -24,16 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export const generateStaticParams = async () => {
-  return data
-    .map(({ city, state }) => ({ state, city: slugify(city) }))
-    .filter(
-      (value, index, self) =>
-        self.findIndex((v) => v.city === value.city) === index,
-    )
-}
+export const dynamicParams = false
+export const generateStaticParams = () => cityRoutes
 
-export default function CityPage({ params }: Props) {
+export default async function CityPage(props: Props) {
+  const params = await props.params
   const cityName = getStateName(params.city)
   const stateName = getStateName(params.state)
   const items = data.filter(
@@ -41,7 +38,7 @@ export default function CityPage({ params }: Props) {
       slugify(state) === params.state && slugify(city) === params.city,
   )
   const state = states.find(({ slug }) => slug === params.state)
-  if (!state) return redirect('/')
+  if (!state || items.length === 0) notFound()
 
   return (
     <Layout>
@@ -59,11 +56,7 @@ export default function CityPage({ params }: Props) {
             <h1 className="font-display text-5xl font-bold tracking-tighter sm:text-7xl">
               {cityName}
             </h1>
-            {items.length === 0 && (
-              <p className="mt-4 text-lg text-slate-500">
-                No initiatives have been listed for {cityName} yet.
-              </p>
-            )}
+
           </div>
           <div>
             <img

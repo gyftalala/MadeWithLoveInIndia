@@ -52,3 +52,5 @@
   top: 0;
   z-index: 1;
 }
+
+:root { --font-dm-sans: 'DM Sans Variable', sans-serif; }

@@ -32,6 +32,7 @@ export function CollectionPage({
     tagline: string
     city: string
     state: string
+    founded?: number
     blog?: string
     github_username?: string
     github_repository_name?: string
@@ -42,10 +43,10 @@ export function CollectionPage({
     linkedin_page?: string
   }
 }) {
-  const url = new URL(data.url)
-  url.searchParams.set('utm_source', 'madewithloveinindia')
-  url.searchParams.set('utm_medium', 'link')
-  url.searchParams.set('utm_campaign', 'madewithloveinindia.org')
+  const url = data.url ? new URL(data.url) : null
+  url?.searchParams.set('utm_source', 'madewithloveinindia')
+  url?.searchParams.set('utm_medium', 'link')
+  url?.searchParams.set('utm_campaign', 'madewithloveinindia.org')
 
   return (
     <Layout>
@@ -89,6 +90,7 @@ export function CollectionPage({
                   </span>
                 </Link>
               </li>
+              {data.founded && <li>Founded <strong>{data.founded}</strong></li>}
               {[
                 {
                   key: 'blog',
@@ -133,19 +135,17 @@ export function CollectionPage({
                   key: 'linkedin_profile',
                   label: 'LinkedIn',
                   Icon: IconBrandLinkedin,
-                  format: (value: string) =>
-                    `https://www.linkedin.com/in/${value}/`,
+                  format: (value: string) => value,
                 },
                 {
                   key: 'linkedin_page',
                   label: 'LinkedIn',
                   Icon: IconBrandLinkedin,
-                  format: (value: string) =>
-                    `https://www.linkedin.com/company/${value}/`,
+                  format: (value: string) => value,
                 },
               ].map((item) => {
                 const value = data[item.key as keyof typeof data]
-                if (!value) return null
+                if (typeof value !== 'string' || !value) return null
 
                 return (
                   <li key={item.key}>
@@ -158,7 +158,7 @@ export function CollectionPage({
                       <item.Icon className="h-5 w-5" strokeWidth={1.5} />
                       <span>{item.label}</span>
                       <span className="font-semibold">
-                        {value.startsWith('http')
+                        {['url', 'blog', 'linkedin_profile', 'linkedin_page'].includes(item.key)
                           ? new URL(value).hostname
                           : value}
                       </span>
@@ -167,7 +167,7 @@ export function CollectionPage({
                 )
               })}
             </ul>
-            <Button
+            {url && <Button
               href={url.toString()}
               target="_blank"
               rel="noopener noreferrer"
@@ -175,19 +175,19 @@ export function CollectionPage({
             >
               <span>{`Go to ${data.name}`}</span>
               <IconArrowRight className="h-5 w-5" strokeWidth={1.5} />
-            </Button>
+            </Button>}
             <Button href="/#join" className="mt-4 w-full sm:hidden">
               Join the movement
             </Button>
           </div>
           <div>
-            <img
+            {url && <img
               alt={`Screenshot of ${data.name}`}
               src={`https://v1.screenshot.11ty.dev/${encodeURIComponent(
                 data.url,
               )}/opengraph`}
               className="w-full rounded-2xl border shadow-lg"
-            />
+            />}
           </div>
         </Container>
       </div>

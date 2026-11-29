@@ -1,3 +1,4 @@
+import { DirectoryNavigation } from '@/components/DirectoryNavigation'
 import { AboutInitiative } from '@/components/AboutInitiative'
 import { Hero } from '@/components/Hero'
 import { Schedule } from '@/components/Schedule'
@@ -8,6 +9,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <DirectoryNavigation />
       <Speakers />
       <Schedule />
       <AboutInitiative />
